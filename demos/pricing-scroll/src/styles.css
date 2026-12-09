@@ -10,30 +10,45 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1d2229; }
 .tier-price { font-weight: 700; }
 
 /* Scroll-driven reveal for the pricing section (genjutsu cast).
-   Title rises 12px, then the three cards rise 24px and fade in left to right.
-   Progress follows the scroll, not a timer. Content stays visible where
-   scroll-driven animations are unsupported or reduced motion is requested. */
+   Title rises 12px, then the three cards rise 24px and fade in left to right,
+   one at a time: each card's range starts where the previous one ends, so only
+   one element is in motion at any scroll position. A soft shadow settles under
+   each card once it has landed (secondary layer). Progress follows the scroll,
+   not a timer. Content and shadows are fully visible where scroll-driven
+   animations are unsupported or reduced motion is requested. */
+.pricing-card { box-shadow: 0 8px 24px rgba(29, 34, 41, .08); }
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .pricing-title,
-    .pricing-card {
+    .pricing-title {
       animation: pricing-rise cubic-bezier(.2, .7, .2, 1) both;
       animation-timeline: view();
-    }
-
-    .pricing-title {
+      animation-range: entry 0% entry 100%;
       --rise: 12px;
-      animation-range: entry 10% cover 25%;
     }
 
-    .pricing-card { --rise: 24px; }
-    .pricing-card:nth-child(1) { animation-range: entry 20% cover 30%; }
-    .pricing-card:nth-child(2) { animation-range: entry 35% cover 35%; }
-    .pricing-card:nth-child(3) { animation-range: entry 50% cover 40%; }
+    .pricing-card {
+      --rise: 24px;
+      animation:
+        pricing-rise cubic-bezier(.2, .7, .2, 1) both,
+        pricing-shadow ease-out both;
+      animation-timeline: view(), view();
+      animation-range:
+        cover var(--start) cover var(--end),
+        cover var(--end) cover calc(var(--end) + 5%);
+    }
+    .pricing-card:nth-child(1) { --start: 1%;  --end: 8%;  }
+    .pricing-card:nth-child(2) { --start: 8%;  --end: 15%; }
+    .pricing-card:nth-child(3) { --start: 15%; --end: 22%; }
   }
 }
 
 @keyframes pricing-rise {
   from { opacity: 0; transform: translateY(var(--rise)); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pricing-shadow {
+  from { box-shadow: 0 0 0 rgba(29, 34, 41, 0); }
+  to   { box-shadow: 0 8px 24px rgba(29, 34, 41, .08); }
 }
